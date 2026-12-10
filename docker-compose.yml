@@ -1,0 +1,46 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "15672:15672"  
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}  
+  tests:
+    image: eclipse-temurin:25-jdk
+    working_dir: /app
+    volumes:
+      - ./api:/app
+      - maven-cache:/root/.m2
+    command: ./mvnw test
+    profiles: ["test"]
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://host.docker.internal:5432/uptime_checker
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+    depends_on:
+      - rabbitmq
+    container_name: api
+    ports:
+      - "8080:8080"
+    restart: unless-stopped 
+  database:
+    image: postgres:alpine3.25
+    environment:
+      POSTGRES_DB: uptime_checker
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+volumes:
+  maven-cache:
+  postgres_data:
