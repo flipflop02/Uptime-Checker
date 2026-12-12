@@ -1,5 +1,7 @@
 package com.florent.uptimechecker.api.entity;
 
-public record NewMonitor(String url) {
-    
-}
+import org.hibernate.validator.constraints.URL;
+
+import jakarta.validation.constraints.NotBlank;
+
+public record NewMonitor(@NotBlank @URL(regexp = "^https?://.*") String url) {}

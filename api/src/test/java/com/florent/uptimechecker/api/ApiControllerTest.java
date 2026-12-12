@@ -15,7 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.florent.uptimechecker.api.services.MonitorService;
-
+import com.florent.uptimechecker.api.services.RequestResultService;
 import com.florent.uptimechecker.api.controllers.MonitorController;
 
 import com.florent.uptimechecker.api.entity.Monitor;
@@ -35,6 +35,7 @@ class MonitorControllerTest {
 
     @Autowired MockMvc mvc;
     @MockitoBean MonitorService service;
+    @MockitoBean RequestResultService requestResultService;
 
     @Test
     void postValidUrl_returns202() throws Exception {
@@ -45,8 +46,8 @@ class MonitorControllerTest {
                 .content("""
                     {"url": "https://example.com"}
                     """))
-           .andExpect(status().isAccepted())
-           .andExpect(jsonPath("$.id").value(1));
+            .andExpect(status().isAccepted())
+            .andExpect(jsonPath("$.url").value("https://example.com"));
     }
 
     @Test
