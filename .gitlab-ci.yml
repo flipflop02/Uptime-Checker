@@ -1,0 +1,37 @@
+stages:
+  - build
+  - test
+
+default:
+  image: eclipse-temurin:25-jdk
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_CLI_OPTS: "-B -ntp"
+
+cache:
+  key: maven-$CI_COMMIT_REF_SLUG
+  paths:
+    - .m2/repository
+
+build:
+  stage: build
+  parallel:
+    matrix:
+      - MODULE: [api, worker]
+  script:
+    - cd $MODULE
+    - ./mvnw $MAVEN_CLI_OPTS package -DskipTests
+
+test:
+  stage: test
+  parallel:
+    matrix:
+      - MODULE: [api]
+  script:
+    - cd $MODULE
+    - ./mvnw $MAVEN_CLI_OPTS test
+  artifacts:
+    when: always
+    reports:
+      junit: $MODULE/target/surefire-reports/TEST-*.xml
