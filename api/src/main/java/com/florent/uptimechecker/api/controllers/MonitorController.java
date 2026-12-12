@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.florent.uptimechecker.api.services.MonitorService;
 import com.florent.uptimechecker.api.services.RequestResultService;
+
+import jakarta.validation.Valid;
+
 import com.florent.uptimechecker.api.entity.Monitor;
 import com.florent.uptimechecker.api.entity.NewMonitor;
 import com.florent.uptimechecker.api.entity.RequestResult;
@@ -43,7 +46,7 @@ public class MonitorController {
         return service.findAll();
     }
     @PostMapping
-    public ResponseEntity<Monitor> createMonitor(@RequestBody NewMonitor body) {
+    public ResponseEntity<Monitor> createMonitor(@Valid @RequestBody NewMonitor body) {
         return ResponseEntity.accepted().body(service.create(body));
     }
 }

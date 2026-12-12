@@ -46,8 +46,8 @@ class MonitorControllerTest {
                 .content("""
                     {"url": "https://example.com"}
                     """))
-           .andExpect(status().isAccepted())
-           .andExpect(jsonPath("$.id").value(1));
+            .andExpect(status().isAccepted())
+            .andExpect(jsonPath("$.url").value("https://example.com"));
     }
 
     @Test
