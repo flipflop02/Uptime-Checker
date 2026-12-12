@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: uptime-config
+  namespace: uptime
+data:
+  DB_NAME: uptime_checker
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/uptime_checker
+  SPRING_RABBITMQ_HOST: rabbitmq
